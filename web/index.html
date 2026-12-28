@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tranche — Verifiable baskets of Four.meme and Stock Meme tokens</title>
+<meta name="description" content="Tranche seals a basket of Four.meme and Stock Meme tokens into a salted Merkle root anchored on BSC testnet, proves the basket policy in zero knowledge, and opens one position at a time." />
+<link rel="icon" type="image/png" href="./favicon.png" />
+<link rel="apple-touch-icon" href="./logo.png" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="#builder" data-nav="builder">
+    <img src="./logo-mark.png" alt="Tranche logo" width="46" height="46" />
+    <span><strong>Tranche</strong><em>Verifiable token baskets</em></span>
+  </a>
+  <nav class="tabs" aria-label="Primary">
+    <button class="tab active" data-view="builder" type="button">Basket Builder</button>
+    <button class="tab" data-view="proofs" type="button">Selective Proofs</button>
+    <button class="tab" data-view="verify" type="button">Auditor Verify</button>
+    <button class="tab" data-view="network" type="button">OpenFour Network</button>
+  </nav>
+  <div class="netpill" id="netpill"><span class="dot"></span><span id="netpill-text">BSC · connecting</span></div>
+</header>
+
+<main>
+  <!-- ======================= BUILDER ======================= -->
+  <section class="view active" id="view-builder">
+    <div class="hero">
+      <div>
+        <p class="kicker">Four.meme · Stock Meme · BNB Chain</p>
+        <h1>Seal the basket.<br/>Prove the policy.<br/><span class="glow">Open one tranche.</span></h1>
+        <p class="lead">A basket manager commits every Four.meme and Stock Meme position into a salted Merkle root and anchors it on BSC testnet. A zero-knowledge policy proof shows the weights add up to 100%, respect the concentration cap, avoid excluded tokens and keep the category balance, without opening a single position. Later, one receipt opens exactly one tranche for an auditor or an investor.</p>
+      </div>
+      <div class="hero-card">
+        <img src="./logo-mark.png" alt="" width="76" height="76" />
+        <div>
+          <span>Demo basket anchored on BSC testnet</span>
+          <strong id="hero-root">—</strong>
+          <a id="hero-tx" href="#" target="_blank" rel="noopener">View anchor transaction</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-builder">
+      <article class="panel">
+        <div class="panel-h">
+          <h2>Basket positions</h2>
+          <div class="row-actions">
+            <button class="btn ghost" id="btn-demo" type="button">Load anchored demo</button>
+            <button class="btn ghost" id="btn-import" type="button">Import CSV</button>
+            <button class="btn ghost" id="btn-export" type="button">Download CSV</button>
+            <button class="btn ghost" id="btn-add" type="button">Add position</button>
+            <input type="file" id="csv-file" accept=".csv,text/csv" hidden />
+          </div>
+        </div>
+        <div class="fields">
+          <label>Basket name <input id="basket-name" value="" /></label>
+          <label>Basket ID <input id="basket-id" value="" /></label>
+        </div>
+        <div class="table-wrap">
+          <table id="positions-table">
+            <colgroup><col style="width:34px"/><col style="width:104px"/><col/><col style="width:128px"/><col style="width:84px"/><col style="width:176px"/><col style="width:42px"/></colgroup>
+            <thead><tr><th>#</th><th>Symbol</th><th>Token contract</th><th>Category</th><th>Weight (bps)</th><th>Reference price</th><th></th></tr></thead>
+            <tbody id="positions-body"></tbody>
+          </table>
+        </div>
+        <div class="alloc" id="alloc" aria-label="Allocation preview"></div>
+        <div class="alloc-legend"><span><i class="sw four"></i>Four.meme</span><span><i class="sw stock"></i>Stock Meme</span><span class="muted" id="alloc-total"></span></div>
+        <p class="status" id="builder-status" role="status"></p>
+      </article>
+
+      <aside class="stack">
+        <article class="panel">
+          <div class="panel-h"><h2>Basket policy</h2><span class="chip" id="policy-state">—</span></div>
+          <div class="fields two">
+            <label>Max weight per token (bps)<input id="pol-max" type="number" min="1" max="10000" step="1" /></label>
+            <label>Min Stock Meme exposure (bps)<input id="pol-stock" type="number" min="0" max="10000" step="1" /></label>
+            <label>Min Four.meme exposure (bps)<input id="pol-four" type="number" min="0" max="10000" step="1" /></label>
+          </div>
+          <label>Exclusion list (token addresses, one per line)<textarea id="pol-flagged" rows="3" spellcheck="false"></textarea></label>
+          <ul class="checks" id="policy-checks"></ul>
+        </article>
+        <article class="panel seal">
+          <div class="panel-h"><h2>Seal &amp; anchor payload</h2></div>
+          <button class="btn primary block" id="btn-seal" type="button">Seal basket &amp; prove policy</button>
+          <dl class="kv" id="seal-out">
+            <dt>Merkle root</dt><dd id="out-root">Not sealed yet</dd>
+            <dt>Policy hash</dt><dd id="out-policy">—</dd>
+            <dt>Anchor payload</dt><dd id="out-payload">—</dd>
+            <dt>Anchor status</dt><dd id="out-anchor">—</dd>
+          </dl>
+          <div class="row-actions">
+            <button class="btn ghost" id="btn-copy-payload" type="button">Copy payload</button>
+            <button class="btn ghost" id="btn-download-basket" type="button">Download sealed basket</button>
+          </div>
+        </article>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ======================= PROOFS ======================= -->
+  <section class="view" id="view-proofs">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Selective disclosure</p>
+        <h1>Open one tranche.<br/>Keep the rest sealed.</h1>
+        <p class="lead">Pick a position to disclose. The receipt carries that position, its 32-byte salt, the opening of its Pedersen commitments, the Merkle path to the basket root and the zero-knowledge policy proof. The other tokens and weights are not in the file.</p>
+      </div>
+      <div class="hero-card slim">
+        <div>
+          <span>Sealed basket</span>
+          <strong id="proofs-basket">—</strong>
+          <span id="proofs-root" class="mono small"></span>
+        </div>
+      </div>
+    </div>
+    <div class="slices" id="slices"></div>
+    <div class="grid-2 proofs-grid">
+      <article class="panel" id="open-card">
+        <div class="panel-h"><h2>Opened position</h2><span class="chip ok" id="open-chip">—</span></div>
+        <div id="open-body" class="open-body"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-h"><h2>Receipt JSON</h2><span class="muted" id="receipt-size"></span></div>
+        <textarea id="receipt-json" readonly spellcheck="false"></textarea>
+        <div class="row-actions">
+          <button class="btn ghost" id="btn-copy-receipt" type="button">Copy JSON</button>
+          <button class="btn ghost" id="btn-download-receipt" type="button">Download JSON</button>
+          <button class="btn primary" id="btn-verify-proof" type="button">Verify this proof</button>
+        </div>
+        <div class="panel-h sub"><h2>Basket policy proof</h2><span class="muted">zero-knowledge, shared with every receipt</span></div>
+        <ul class="checks" id="proofs-policy"></ul>
+        <div class="row-actions"><button class="btn ghost" id="btn-download-policy" type="button">Download policy proof</button></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= VERIFY ======================= -->
+  <section class="view" id="view-verify">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Auditor desk</p>
+        <h1>Check a receipt<br/>without trusting the manager.</h1>
+        <p class="lead">Paste a selective-disclosure receipt or load the anchored demo receipt. The desk recomputes the commitments, walks the Merkle path, checks the zero-knowledge policy proof and reads the anchor transaction from BSC testnet.</p>
+      </div>
+      <div class="verdict" id="verdict"><span>Awaiting receipt</span></div>
+    </div>
+    <div class="grid-2 verify-grid">
+      <article class="panel">
+        <div class="panel-h"><h2>Receipt</h2>
+          <div class="row-actions">
+            <button class="btn ghost" id="btn-load-demo-receipt" type="button">Load demo receipt</button>
+            <button class="btn ghost" id="btn-upload-receipt" type="button">Upload JSON</button>
+            <input type="file" id="receipt-file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+        <textarea id="verify-input" spellcheck="false" placeholder="Paste a tranche-selective-receipt JSON"></textarea>
+        <div class="row-actions">
+          <button class="btn primary" id="btn-verify" type="button">Verify receipt</button>
+          <button class="btn danger" id="btn-tamper" type="button">Tamper weight (demo)</button>
+          <button class="btn ghost" id="btn-restore" type="button">Restore original</button>
+        </div>
+        <p class="status" id="verify-status" role="status"></p>
+      </article>
+      <article class="panel">
+        <div class="panel-h"><h2>Verification checks</h2><span class="muted" id="check-count"></span></div>
+        <ol class="checks numbered" id="verify-checks"><li class="muted">No receipt verified yet.</li></ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= NETWORK ======================= -->
+  <section class="view" id="view-network">
+    <div class="section-head">
+      <div>
+        <p class="kicker">OpenFour · Four.meme · BNB Smart Chain</p>
+        <h1>Live network state<br/>and the anchor.</h1>
+        <p class="lead">Every value below is read from public BSC RPC endpoints when this page loads. Contract addresses come from the official Four.meme and OpenFour documentation.</p>
+      </div>
+      <button class="btn ghost" id="btn-refresh-net" type="button">Refresh live reads</button>
+    </div>
+    <div class="grid-3" id="net-stats"></div>
+    <div class="grid-2">
+      <article class="panel">
+        <div class="panel-h"><h2>Official contracts</h2><span class="muted" id="contracts-updated"></span></div>
+        <div class="table-wrap"><table class="contracts"><thead><tr><th>Contract</th><th>Network</th><th>Address</th><th>Live read</th></tr></thead><tbody id="contracts-body"></tbody></table></div>
+      </article>
+      <article class="panel">
+        <div class="panel-h"><h2>Demo basket anchor</h2><span class="chip" id="anchor-chip">checking</span></div>
+        <dl class="kv" id="anchor-kv"></dl>
+        <div class="panel-h sub"><h2>Demo tokens read from TokenManager2</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Category</th><th>Managed by TokenManager2</th><th>Quote</th></tr></thead><tbody id="tokens-body"></tbody></table></div>
+      </article>
+    </div>
+    <div class="grid-2 split">
+      <article class="panel">
+        <div class="panel-h"><h2>What runs on-chain</h2></div>
+        <ul class="plain">
+          <li>One BSC testnet transaction from the issuer wallet to itself, carrying <span class="mono">TRANCHE1:</span> + Merkle root + policy hash in its calldata.</li>
+          <li>Read-only calls to Four.meme TokenManager2 (<span class="mono">_tokenInfos</span>) and to the OpenFour Registry (<span class="mono">openFourCore</span>, <span class="mono">openFourTool</span>).</li>
+          <li>The anchor fixes the root and the policy in time. It does not store positions, weights or salts.</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <div class="panel-h"><h2>What runs in the browser</h2></div>
+        <ul class="plain">
+          <li>Salted keccak256 leaf commitments, the Merkle tree and every receipt.</li>
+          <li>The zero-knowledge policy proof: Pedersen commitments on secp256k1 with bit, sum, category and non-membership sigma proofs, made non-interactive with Fiat–Shamir.</li>
+          <li>Verification of receipts, including the live comparison with the anchor transaction.</li>
+        </ul>
+        <p class="muted small">Limits: the policy proof reveals the number of positions. A receipt reveals the disclosed position and the Merkle path length. Reference prices are manager-declared snapshots, committed but not checked against an oracle. Tranche does not custody or trade tokens.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Tranche · built by Pau Pérez</span>
+  <span><a href="https://github.com/silizabusiness/tranche" target="_blank" rel="noopener">GitHub</a> · <a href="./profile/tranche-pitch-deck.pdf" target="_blank" rel="noopener">Pitch deck</a> · Apache-2.0</span>
+</footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

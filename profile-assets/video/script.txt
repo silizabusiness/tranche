@@ -1,0 +1,10 @@
+Tranche. Verifiable baskets of Four.meme and Stock Meme tokens on BNB Chain.
+A basket manager faces a bad choice. Publishing the basket exposes the strategy and invites copy trading. Keeping it private asks investors to trust that the weights add up, and that no excluded token is inside.
+Tranche seals the basket instead. The Basket Builder lists four Four.meme tokens and two Stock Meme tokens, with weights in basis points and a policy: a thirty-five percent cap, category minimums, and an exclusion list.
+Sealing commits every position with a thirty-two byte salt into a Merkle root, and builds a zero-knowledge proof that the policy holds, without opening any position.
+The root and the policy hash are anchored on BSC testnet, in one transaction whose calldata starts with TRANCHE1.
+In Selective Proofs, the manager opens one tranche. Here, the Stock Meme token BUILDER at sixteen percent. The other five tranches stay sealed, and they are not in the receipt.
+The Auditor Desk runs nineteen checks. It recomputes the commitments and the Merkle path, verifies the policy proof, and reads the anchor transaction live from BSC testnet. Nineteen of nineteen pass.
+Change the disclosed weight, and the receipt is rejected immediately.
+OpenFour Network reads the live state of BSC mainnet and testnet, the official Four.meme and OpenFour contracts, and the anchor transaction.
+Tranche. Prove the basket policy. Open one tranche. Keep the rest sealed.
