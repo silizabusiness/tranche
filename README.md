@@ -1,3 +1,26 @@
+<p align="center"><img src="media/readme-hero.jpg" alt="Tranche live app: verifiable baskets of Four.meme and Stock Meme tokens" width="100%"></p>
+
+<p align="center"><strong>Seal the basket, prove the policy, open one tranche: verifiable baskets of Four.meme and Stock Meme tokens with selective disclosure.</strong></p>
+
+<p align="center">
+  <a href="https://silizabusiness.github.io/tranche/"><img src="https://img.shields.io/badge/Live_demo-0ea5e9?style=for-the-badge" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/Video-334155?style=for-the-badge&logo=youtube&logoColor=white" alt="Demo video">
+  <a href="https://testnet.bscscan.com/tx/0x1a9832f79a470f48896e9362470541e9607e3ab5a0db55340f438492b85640e2"><img src="https://img.shields.io/badge/BSC_testnet_anchor-2dd4bf?style=for-the-badge" alt="BSC testnet anchor"></a>
+</p>
+
+**Demo video (YouTube):** `VIDEO_URL_PENDING`
+
+### Verify in 30 seconds
+
+| # | Check | Open | What you should see |
+|---|---|---|---|
+| 1 | Live app | [silizabusiness.github.io/tranche](https://silizabusiness.github.io/tranche/) | Basket builder, selective proofs, auditor verification and the OpenFour network view |
+| 2 | Anchor on BSC Testnet | [tx 0x1a98…40e2](https://testnet.bscscan.com/tx/0x1a9832f79a470f48896e9362470541e9607e3ab5a0db55340f438492b85640e2) | The demo basket Merkle root and policy hash written in the calldata with the `TRANCHE1:` prefix (block 151,113,100) |
+| 3 | Anchor record | [evidence/anchor.json](https://github.com/silizabusiness/tranche/blob/main/evidence/anchor.json) | Transaction hash, block, root, policy hash and exact calldata |
+| 4 | Pitch deck (PDF) | [tranche-pitch-deck.pdf](https://silizabusiness.github.io/tranche/profile/tranche-pitch-deck.pdf) | The submission deck |
+
+---
+
 # Tranche — Verifiable baskets of Four.meme and Stock Meme tokens
 
 **BNB Privacy Hackathon · Track Four.meme: Private Moves, Public Memes**
